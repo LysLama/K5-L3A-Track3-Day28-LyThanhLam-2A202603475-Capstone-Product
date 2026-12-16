@@ -70,5 +70,3 @@ Bảng so sánh đầy đủ (trên manifest 65a0c514, 40 ca x 3 seed = 120 lư�
 Tên nhóm / mã nhóm: Lý Thanh Lâm (2A202603475) / LYTHANHLAM-202603475  
 Lớp: K5-L3A (Track 3)  
 Manifest (8 ký tự đầu): 65a0c514
-
-→ skipped: giải thích kỹ thuật chi tiết, số liệu phụ cho từng ca, log từng file; add khi báo cáo cần audit sâu.

@@ -46,8 +46,4 @@ Khi gateway G0 báo ROLLBACK (vd. broken > fixed, McNemar p < 0.05) hoặc phát
 ## Quyết định cổng
 
 - File kết quả: results/cp5_readiness.json  
-- Trạng thái: READY (blocked = [], G0-G7 đều True) 
-
-→ skipped: Tự động đo time/thực tế ngoài mock, mô tả labels lặp; thêm khi đã deploy production multi-user.  
-→ skipped: Multi-language/vùng miền parser voice; thêm khi phát hiện lỗi thực tế OCR/STT đặc thù.  
-→ skipped: Retry queue dưới act.py; thêm khi tỉ lệ lỗi mạng tăng, có ca bị bỏ qua do retry ngắt.
+- Trạng thái: READY (blocked = [], G0-G7 đều True)

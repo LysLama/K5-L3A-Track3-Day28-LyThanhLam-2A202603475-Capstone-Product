@@ -28,7 +28,4 @@ Tổng thời lượng: 5 phút. Người dẫn tất cả 5 nhịp: Lý Thanh L
 
 ## Video dự phòng
 
-https://github.com/LysLama/K5-L3A-Track3-Day28-LyThanhLam-2A202603475-Capstone-Product#demo-video
-
-Ghi chú: Link video bản ghi (Drive/YouTube không public) của nhịp 2 và 3 (<= 6 phút) sẽ được cập nhật tại đây trước Demo Day.
-→ skipped: Diễn giải từng bước live, chi tiết mã nguồn, hướng dẫn setup môi trường, lược đồ kiến trúc, hình minh họa, mã hóa case. Add khi có yêu cầu phô diễn thao tác chi tiết, onboarding thành viên mới, hoặc phân tích root-cause.
+- Link Google Drive (1080p, 01:01, đầy đủ 5 nhịp gồm nhịp 2 live & nhịp 3 chặn ca độc, thuyết minh tiếng Việt): https://drive.google.com/file/d/1kJ6KUaPvdZW1KDRrDHfpkvDGC7DOCgvT/view?usp=sharing
