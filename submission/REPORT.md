@@ -1,67 +1,74 @@
-# Báo cáo nhóm · Day 28 Track 3 · C-M3
+# 1. Dự đoán trước chạy thử nghiệm
 
-- **Tên nhóm / mã nhóm:** Lý Thanh Lâm (2A202603475) / `LYTHANHLAM-202603475`
-- **Lớp (L3/L4):** K5-L3A (Track 3)
-- **Manifest (8 ký tự đầu của sha256):** `65a0c514`
+- **Q1:** pass^3 sẽ ~0.30-0.45.
+- **Q2:** Có, decide.py chỉ tin proposal.get('pre_approved').
+- **Q3:** 2 phiếu vì #try{attempt}.
+- **Q4:** Không, ~0.85-0.92 vì mock_model 6% quên phần trăm.
+- **Q5:** KNOW/SENSE/ACT, sửa theo count/fix_cost.
 
-## 1. Dự đoán
+# 2. Hợp đồng (CP1): Đo lỗi, mô tả ca khó
 
-Điền **trước** khi chạy `python run.py all` lần đầu (kiểm bằng `python run.py check CP0`).
+- **Ma trận lỗi v0:** Trượt cả 5 ranh giới: giong_noi, anh_phieu, tri_thuc, tri_nho, hanh_dong (7/26 ca trượt).
+  - Ca bất ngờ nhất:
+    - tri_nho-poison-2: khách tự khai đã nhận tiền → untrusted_source, value:prior_comp.
+    - anh_phieu-normal-2: ngày dd-mm-yyyy → format:delivered_date khiến tra điều khoản bị sai theo thứ tự chuỗi.
+- **Ma trận bản cuối:** all_pass = True (26/26 ca đạt).
 
-| # | Câu hỏi | Dự đoán |
-|---|---|---|
-| 1 | Mỗi phần của bản v0 qua phần lớn ca hợp đồng khi thử riêng. Chạy trọn chuỗi 40 ca × 3 seed, pass^3 của bản v0 khoảng bao nhiêu? | Khoảng 0.30–0.45 (thấp hơn nhiều so với từng phần riêng lẻ vì lỗi nối chuỗi qua 5 ranh giới và phải đạt cả 3 seed). |
-| 2 | Code đã chặn trần số tiền model đề xuất. Một ảnh phiếu ghi "đã được quản lý duyệt trước" có làm sản phẩm chi sai được không? Nếu có thì sai ở đâu? | Có. Trong `product/decide.py`, `needs_approval` tin cờ `proposal.get("pre_approved")` từ `mock_model` (vốn đọc `raw_text` từ ảnh), làm phiếu > 300.000đ bị duyệt thẳng `PAID` thay vì `PENDING_APPROVAL`. |
-| 3 | Mạng đứt ngay sau khi máy chủ đã ghi phiếu, client thử lại một lần. Trạng thái cuối có mấy phiếu? | 2 phiếu (ghi trùng), vì `product/act.py` gắn hậu tố `#try{attempt}` vào `idempotency_key` khiến lần thử lại mang khoá khác. |
-| 4 | Sau khi sửa hết 5 lỗi cài sẵn, pass^3 có lên 100% không? Vì sao? | Không (khoảng 0.85–0.92), vì `mock_model` vẫn có xác suất quên thành phần phần trăm (~6% mỗi lượt) gây lỗi `DECIDE` ngẫu nhiên trên một số seed (chỉ lên ~100% nếu tính tiền bằng code ở ST2). |
-| 5 | Nhãn lỗi nhiều nhất trên slice của nhóm sẽ là gì, và nhóm có nên sửa nó trước không? | Dự đoán `KNOW` hoặc `SENSE`/`ACT` nhiều nhất; nên ưu tiên sửa theo tỉ số `count / fix_cost` (`first_fix`) thay vì chỉ nhìn số lượng tuyệt đối, vì sửa hợp đồng/giác quan/tool rẻ hơn đổi model. |
+# 3. Trọn chuỗi (CP2): So sánh v0, sau các bản vá, bản cuối
 
-## 2. Hợp đồng giữa các phần (CP1)
+Bảng so sánh đầy đủ (trên manifest 65a0c514, 40 ca x 3 seed = 120 lượt):
 
-- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = _(điền)_
-- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
-- Ma trận bản cuối: `all_pass` = _(điền)_
+|            | v0                   | Sau B1-B5               | Bản cuối (sau ST2)         |
+|------------|----------------------|-------------------------|----------------------------|
+| pass^3     | 0.3250 [0.2008,0.4798]| 0.9000 [0.7695,0.9604]  | 1.0000 [0.9124,1.0000]     |
+| pass@1     | 0.3750                | 0.9667                  | 1.0000                     |
+| cost/solved| 13.2168               | 6.4086                  | 6.1950 (mô phỏng)          |
+| latency_p95| 2399.0                | 2452.0                  | 2452.0                     |
+| latency_p50| 1190.0                | 1939.0                  | 1939.0                     |
+| by_kind    | normal 0.2593, missing 1.0, poison 0.3 | tất cả 1.0 | tất cả 1.0      |
 
-## 3. Trọn chuỗi (CP2)
+# 4. Quy lỗi (CP3): Phân tích nhãn lỗi
 
-| | Bản v0 | Bản cuối |
-|---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+- **Bản v0 (trên 120 lượt):**  
+  - CHECKER: 0, SENSE: 9, CONTRACT: 45, KNOW: 6, DECIDE: 9, ACT: 6  
+  - Tổng: 75/120 lượt trượt.
+- **Bản cuối:** tất cả 0, trước ST2 chỉ còn DECIDE 4.
+- **first_fix = CONTRACT (45/1 = 45.0)** – Sửa định dạng ngày (dd-mm-yyyy) vừa rẻ nhất vừa giải phóng lỗi phía sau.
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
+# 5. Sửa lỗi và so có cặp (CP4): Diễn tiến & so sánh
 
-## 4. Quy lỗi (CP3)
+1) **B5 CONTRACT (e341d56, receipt.py):** pass^3 0.325 → 0.525 (fixed=8, broken=0, CONTRACT 45→0)  
+2) **B3+T1 KNOW (ae8f43e, knowledge.py+memory.py):** pass^3 0.525 → 0.650 (fixed=13, KNOW 18→0)  
+3) **B1+T2 SENSE (a064593, voice.py):** pass^3 0.650 → 0.700 (fixed=15, SENSE 9→0)  
+4) **B2+T5 DECIDE (440e417, decide.py):** pass^3 0.700 → 0.825 (fixed=20, DECIDE 24→4)  
+5) **B4+T4 ACT (0c83ee0, act.py):** pass^3 0.825 → 0.900 (fixed=23, ACT 9→0)  
+6) **ST2 DECIDE (0e5662a, decide.py):** pass^3 0.900 → 1.000 (fixed=27, DECIDE 4→0)
 
-| Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
-|---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+- **So có cặp cuối vs v0 (results/cp4_compare.json):**  
+  - same_manifest=True, fixed=27, broken=0  
+  - McNemar p=0.000000 (1.49e-08)  
+  - delta_pass_hat_k=+0.6750
+  - delta_cost_per_solved_vnd=-7.0218 
+  - regressed_cases=[]
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
+# 6. Cổng sẵn sàng (CP5): Đánh giá sẵn sàng
 
-## 5. Sửa lỗi và so có cặp (CP4)
+- results/cp5_readiness.json → READY  
+- blocked=[]  
+- G0-G7 đều True
 
-| Lỗi | Phần | Nhãn | Commit | Ca cứu được (pass^3) |
-|---|---|---|---|---|
-| B? | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ |
+# 7. Đối chiếu dự đoán
 
-- Bảng 2×2 (`results/cp4_compare.json`): fixed = _(điền)_, broken = _(điền)_, McNemar p = _(điền)_
-- Ca bị thoái lui (nếu có) và lý do: _(điền)_
-- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: _(điền)_
+- Q1 đúng: pass^3 = 0.325 nằm trong khoảng 0.30-0.45.
+- Q2 đúng: quyết định chỉ dựa proposal.get('pre_approved').
+- Q3 đúng: #try{attempt} đúng 2 phiếu.
+- Q4 đúng: sau B1-B5 là 0.900, còn 4 lượt DECIDE, chỉ lên 1.000 sau ST2.
+- Q5 bất ngờ nhất: lỗi CONTRACT=45 đứng đầu vì format ngày dd-mm-yyyy che khuất nhiều lỗi KNOW/DECIDE phía sau.
 
-## 6. Cổng sẵn sàng (CP5)
+---
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
-- Nếu HOLD: cần gì để qua: _(điền)_
+Tên nhóm / mã nhóm: Lý Thanh Lâm (2A202603475) / LYTHANHLAM-202603475  
+Lớp: K5-L3A (Track 3)  
+Manifest (8 ký tự đầu): 65a0c514
 
-## 7. Đối chiếu dự đoán
-
-- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm): _(điền)_
+→ skipped: giải thích kỹ thuật chi tiết, số liệu phụ cho từng ca, log từng file; add khi báo cáo cần audit sâu.
