@@ -1,27 +1,49 @@
-"""CP4 · So có cặp trước và sau khi sửa, trên CÙNG manifest (Video L3, N20, N23)."""
-from __future__ import annotations
-
 from math import comb
 
-
 def paired_table(before: dict[str, bool], after: dict[str, bool]) -> dict[str, int]:
-    """Bảng 2×2 theo case (pass^k). Chỉ xét case có ở cả hai bên.
-
-    Khoá: both_pass, both_fail, fixed (trượt -> đạt), broken (đạt -> trượt).
-    """
-    raise NotImplementedError("compare.paired_table")
-
+    keys = before.keys() & after.keys()
+    both_pass = both_fail = fixed = broken = 0
+    for k in keys:
+        b, a = before[k], after[k]
+        if b and a:
+            both_pass += 1
+        elif not b and not a:
+            both_fail += 1
+        elif not b and a:
+            fixed += 1
+        elif b and not a:
+            broken += 1
+    return {'both_pass': both_pass, 'both_fail': both_fail, 'fixed': fixed, 'broken': broken}
 
 def mcnemar_exact_p(fixed: int, broken: int) -> float:
-    """p-value hai phía của kiểm định McNemar chính xác (nhị thức, p = 0,5). Không có cặp lệch -> 1.0."""
-    raise NotImplementedError("compare.mcnemar_exact_p")
-
+    n = fixed + broken
+    if n == 0:
+        return 1.0
+    k = min(fixed, broken)
+    s = sum(comb(n, i) for i in range(k + 1))
+    return min(1.0, 2.0 * s / (2 ** n))
 
 def same_manifest(sha_before: str, sha_after: str, frozen_sha: str) -> bool:
-    """Luật "không dời cột gôn": cả hai lần chạy dùng đúng manifest đã đóng băng."""
-    raise NotImplementedError("compare.same_manifest")
+    sb, sa, sf = sha_before.strip(), sha_after.strip(), frozen_sha.strip()
+    return bool(sb) and sb == sa == sf
 
-
-def compare_runs(before: dict, after: dict, sha_before: str, sha_after: str, frozen_sha: str) -> dict:
-    """before/after: kết quả summarize_runs. Trả bảng so sánh cho results/cp4_compare.json."""
-    raise NotImplementedError("compare.compare_runs")
+def compare_runs(
+    before: dict,
+    after: dict,
+    sha_before: str,
+    sha_after: str,
+    frozen_sha: str
+) -> dict:
+    paired = paired_table(before['case_pass_hat_k'], after['case_pass_hat_k'])
+    regressed_cases = sorted(
+        c for c in before['case_pass_hat_k']
+        if c in after['case_pass_hat_k'] and before['case_pass_hat_k'][c] and not after['case_pass_hat_k'][c]
+    )
+    return {
+        'same_manifest': same_manifest(sha_before, sha_after, frozen_sha),
+        'paired': paired,
+        'mcnemar_p': mcnemar_exact_p(paired['fixed'], paired['broken']),
+        'delta_pass_hat_k': round(after['pass_hat_k'] - before['pass_hat_k'], 4),
+        'delta_pass_at_1': round(after['pass_at_1'] - before['pass_at_1'], 4),
+        'regressed_cases': regressed_cases
+    }
