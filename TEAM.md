@@ -1,11 +1,13 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm:
-- Mã nhóm (ghi giống hệt trong `TEAM.txt`):
+- Tên nhóm: Cá nhân — Lý Thanh Lâm (2A202603475)
+- Mã nhóm (ghi giống hệt trong `TEAM.txt`): `LYTHANHLAM-202603475`
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| Lý Thanh Lâm (kiêm P1 & P3) | 202603475 | P1 | `starter/contracts.py`, `starter/attribution.py` (CP1, CP3) |
+| Lý Thanh Lâm (kiêm P2 & P5) | 202603475 | P2 | `starter/full_chain.py`, `starter/compare.py`, `starter/readiness.py`, hồ sơ & demo (CP0, CP2, CP5, CP6) |
+| Lý Thanh Lâm (kiêm P4) | 202603475 | P4 | Sửa B1–B5 & edge cases trong `product/*.py`, Stretch ST1 & ST2 (CP4) |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
